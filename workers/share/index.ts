@@ -28,6 +28,7 @@ import VG from '../../src/data/venue-games.json';
 import IDS from '../../src/data/team-ids.json';
 import * as C from '../../src/coach.js';
 import { renderCoachCard } from './card.ts';
+import { reportAiFetch } from './ai.ts';
 import { subjectOf } from '../../src/readNext.js';
 
 interface Env { ORIGIN?: string; NO_REPORT?: string }
@@ -196,6 +197,8 @@ export default {
     const reqHeaders = new Headers(request.headers);
     reqHeaders.delete('accept-encoding');
     const res = await fetch(new Request(`${origin}${r ? `${BASE}/` : url.pathname}${url.search}`, { method: request.method, headers: reqHeaders }));
+    // an assistant reading the page for someone: the one trace a citation leaves (ai.ts)
+    reportAiFetch(ctx, request, res, { site: SITE, base: BASE, token: MIXPANEL_TOKEN, off: !!env.NO_REPORT });
     try {
       if (request.method !== 'GET' || !(r || isBoard(url.pathname))) return res;
       if (PREVIEWS.has(agentOf(request.headers.get('user-agent')))) {
