@@ -226,6 +226,14 @@ export default function App() {
           <FindCoach coaches={coaches} onPick={findCoach} recordOf={recordOf} />
           <a className="ico" href={KOFI_URL} onClick={() => window.dhAnalytics?.track('kofi', { from: 'icons' })} aria-label="Buy me a coffee"><CoffeeIcon /></a>
           <button className="ico" onClick={onShare} aria-label="Share"><ShareIcon /></button>
+          {/* the board's card, in the row of icons beside the other way of sharing the page: a centered lead wraps
+              unevenly around a button beside it (Drew, 2026-11-30) */}
+          <SaveImage
+            href={boardImage(board)}
+            link={boardLink(board)}
+            alt={boardCardAlt(board)}
+            props={{ from: 'board', cut, venue, min: minGames, all: !activeOnly }}
+          />
           {copied && <span className="toast">copied</span>}
         </span>
       </div>
@@ -234,12 +242,6 @@ export default function App() {
           each struck through on its own, the last one live. The factoid is a top-10 number, so the top-25 cut
           shows Kiffin's live top-25 record alone. */}
       <p className="sub">
-        <SaveImage
-          href={boardImage(board)}
-          link={boardLink(board)}
-          alt={boardCardAlt(board)}
-          props={{ from: 'board', cut, venue, min: minGames, all: !activeOnly }}
-        />
         {cut === 10
           ? <>Lane Kiffin is {KIFFIN_STEPS.map((k, i) => (i < KIFFIN_STEPS.length - 1
               ? <Fragment key={i}><s>{rec(k, '–')}</s>{' '}</Fragment>

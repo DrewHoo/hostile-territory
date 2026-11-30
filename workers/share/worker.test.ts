@@ -113,7 +113,7 @@ test("a coach's address keeps his card, whatever board it is on", async () => {
 });
 
 /** the board's "Save image" and the footer's credit, as text a reader with no script gets */
-const button = (html: string) => /<p class="sub"><a class="save-image" href="([^"]*)" download="([^"]*)"/.exec(html)?.slice(1).map((v) => v.replace(/&amp;/g, '&'));
+const button = (html: string) => /<span class="dateline-acts">[\s\S]*?<a class="save-image" href="([^"]*)" download="([^"]*)"/.exec(html)?.slice(1).map((v) => v.replace(/&amp;/g, '&'));
 const credit = (html: string) => /<span class="credit-path">([^<]*)<\/span>/.exec(html)?.[1];
 
 test("a board away from its default has its button on that board's card", async () => {

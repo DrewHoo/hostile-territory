@@ -279,7 +279,7 @@ export default {
       }
       if (!res.ok || !(res.headers.get('content-type') ?? '').includes('text/html')) return res;
       const content = (v: string) => ({ element(e: Element) { e.setAttribute('content', v); } });
-      // the board's "Save image" beside the lead sentence, as a plain link to the board on screen's card
+      // the board's "Save image" in the dateline's row of icons, as a plain link to the board on screen's card
       const boardButton = (board: Board) => ({ element(e: Element) {
         e.setAttribute('href', S.boardImage(board));
         e.setAttribute('download', S.fileName(S.boardImage(board)));
@@ -303,7 +303,7 @@ export default {
           .on('meta[property="og:image:alt"]', content(B.boardCardAlt(board)))
           .on('meta[name="twitter:image"]', content(img))
           .on('meta[name="twitter:title"]', content(title))
-          .on('.sub a.save-image', boardButton(board))
+          .on('.dateline a.save-image', boardButton(board))
           .transform(new Response(res.body, { status: res.status, headers }));
       }
       const cut = C.readCut(url.searchParams.get('cut'));
@@ -339,7 +339,7 @@ export default {
         .on('meta[name="twitter:description"]', content(description))
         // the board under his row is every coach's (App.jsx opens a coach's address that way), and the footer credits
         // his address. His own "Save image" is in his row, which opens by script
-        .on('.sub a.save-image', boardButton({ ...B.readBoard(url.searchParams), all: true }))
+        .on('.dateline a.save-image', boardButton({ ...B.readBoard(url.searchParams), all: true }))
         .on('.credit-path', { element(e) { e.setInnerContent(S.creditPath(r.name)); } })
         .transform(new Response(res.body, { status: res.status, headers }));
     } catch (e) {

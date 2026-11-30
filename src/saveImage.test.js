@@ -52,11 +52,15 @@ test("the footer credits the page's own path", () => {
 // what a reader with no script, and an assistant reading the HTML, gets
 const html = renderToString(createElement(App))
 
-test('the prerendered board has its button as a plain link to its card, beside the lead sentence', () => {
+// Drew, 2026-11-30: on a site whose lead is centered, the button is in the row of icons, never beside the lead
+test("the prerendered board has its button as a plain link to its card, in the dateline's row of icons", () => {
+  const icons = /<span class="dateline-acts">([\s\S]*?)<\/span><\/div>/.exec(html)?.[1]
+  expect(icons).toMatch(/aria-label="Share">[\s\S]*<a class="save-image" href="\/hostile-territory\/share\/board\.png" download="hostile-territory\.png"[^>]*>/)
+  expect(icons).toMatch(/<svg[^>]*>[\s\S]*<\/svg>Save image<\/a>/)
+  // the lead is the sentence alone again
   const sub = /<p class="sub">([\s\S]*?)<\/p>/.exec(html)?.[1]
-  expect(sub).toMatch(/^<a class="save-image" href="\/hostile-territory\/share\/board\.png" download="hostile-territory\.png"[^>]*>/)
-  expect(sub).toContain('Save image</a>')
-  expect(sub).toContain('Lane Kiffin is')
+  expect(sub).toMatch(/^Lane Kiffin is/)
+  expect(sub).not.toContain('save-image')
   // no row is open in the HTML, so there's one button, and the word "board" is never on it
   expect(html.match(/class="save-image/g)).toHaveLength(1)
   expect(/<a class="save-image[^>]*>([\s\S]*?)<\/a>/.exec(html)[1]).not.toMatch(/board/i)

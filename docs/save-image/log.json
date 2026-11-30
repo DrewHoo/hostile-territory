@@ -1,6 +1,30 @@
 [
  {
   "width": 390,
+  "at": "/",
+  "layout": {
+   "words": {
+    "top": 64,
+    "height": 29,
+    "left": 16,
+    "right": 169
+   },
+   "icons": {
+    "top": 65,
+    "height": 27,
+    "left": 181,
+    "right": 374
+   },
+   "button": {
+    "top": 66,
+    "height": 26,
+    "left": 268,
+    "right": 374
+   }
+  }
+ },
+ {
+  "width": 390,
   "from": "board",
   "clip": "https://drewhoover.com/hostile-territory/",
   "label": "Copied",
@@ -34,8 +58,28 @@
  },
  {
   "width": 390,
-  "at": "?venue=home&cut=25",
-  "href": "/hostile-territory/share/board.png?venue=home&cut=25"
+  "at": "?venue=neutral&cut=25&all=1",
+  "href": "/hostile-territory/share/board.png?venue=neutral&cut=25&all=1",
+  "layout": {
+   "words": {
+    "top": 64,
+    "height": 29,
+    "left": 16,
+    "right": 169
+   },
+   "icons": {
+    "top": 65,
+    "height": 27,
+    "left": 181,
+    "right": 374
+   },
+   "button": {
+    "top": 66,
+    "height": 26,
+    "left": 268,
+    "right": 374
+   }
+  }
  },
  {
   "width": 390,
@@ -55,6 +99,30 @@
   "width": 390,
   "at": "/coach/paul-amen/?venue=home",
   "rowButton": false
+ },
+ {
+  "width": 1280,
+  "at": "/",
+  "layout": {
+   "words": {
+    "top": 65,
+    "height": 17,
+    "left": 24,
+    "right": 567
+   },
+   "icons": {
+    "top": 60,
+    "height": 27,
+    "left": 1063,
+    "right": 1256
+   },
+   "button": {
+    "top": 61,
+    "height": 26,
+    "left": 1150,
+    "right": 1256
+   }
+  }
  },
  {
   "width": 1280,
@@ -102,8 +170,28 @@
  },
  {
   "width": 1280,
-  "at": "?venue=home&cut=25",
-  "href": "/hostile-territory/share/board.png?venue=home&cut=25"
+  "at": "?venue=neutral&cut=25&all=1",
+  "href": "/hostile-territory/share/board.png?venue=neutral&cut=25&all=1",
+  "layout": {
+   "words": {
+    "top": 65,
+    "height": 17,
+    "left": 24,
+    "right": 634
+   },
+   "icons": {
+    "top": 60,
+    "height": 27,
+    "left": 1063,
+    "right": 1256
+   },
+   "button": {
+    "top": 61,
+    "height": 26,
+    "left": 1150,
+    "right": 1256
+   }
+  }
  },
  {
   "width": 1280,
