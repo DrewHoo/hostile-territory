@@ -41,6 +41,7 @@ import * as B from '../../src/board.js';
 import { renderCoachCard, renderBoardCard, BOARD_CARD_ROWS } from './card.ts';
 import { reportAiFetch } from './ai.ts';
 import { subjectOf } from '../../src/readNext.js';
+import * as S from '../../src/saveImage.js';
 
 interface Env { ORIGIN?: string; NO_REPORT?: string }
 
@@ -83,6 +84,17 @@ function report(env: Env, ctx: ExecutionContext, request: Request, event: string
     }).then((r) => r.body?.cancel()).catch(() => {}));
   } catch {}
 }
+
+/**
+ * How a request for a card says it was made (`Sec-Fetch-Dest`), in the request's own terms: a picture on a page, a
+ * script's fetch, the address opened by itself, or a request that doesn't say (a link preview's fetcher, mostly). The
+ * page's "Save image" preview asks both of the first two ways as it opens, so neither is a save: the page's own
+ * `save image` event says what the reader did. Putting Up Numbers' worker uses the same words.
+ */
+const howAsked = (request: Request): string => {
+  const dest = request.headers.get('sec-fetch-dest');
+  return dest === 'image' ? 'image' : dest === 'empty' ? 'fetch' : dest === 'document' ? 'navigation' : 'bare';
+};
 
 // every coach's record, keyed by slug, worked out once per isolate
 let bySlug: Map<string, ReturnType<typeof C.coachRecord>> | null = null;
@@ -201,7 +213,7 @@ export default {
         const board = B.readBoard(url.searchParams);
         const key = new Request(`${url.origin}${url.pathname}?v=${CARD_VERSION}&d=${DATA.generated}&${B.boardQuery(board)}`, { method: 'GET' });
         const cached = await caches.default.match(key);
-        report(env, ctx, request, 'share card', { url: url.href, path: url.pathname.replace(BASE, ''), ...board, cached: !!cached });
+        report(env, ctx, request, 'share card', { url: url.href, path: url.pathname.replace(BASE, ''), ...board, cached: !!cached, how: howAsked(request) });
         if (cached) return cached;
         const res = await buffered(await boardCard(board, origin));
         ctx.waitUntil(caches.default.put(key, res.clone()));
@@ -222,7 +234,7 @@ export default {
         const venue = C.readVenue(url.searchParams.get('venue'), !!r && !!(VG as { coaches: Record<string, unknown> }).coaches[r.name]);
         const key = new Request(`${url.origin}${url.pathname}?v=${CARD_VERSION}&cut=${cut}&venue=${venue}`, { method: 'GET' });
         const cached = await caches.default.match(key);
-        report(env, ctx, request, 'share card', { url: url.href, path: url.pathname.replace(BASE, ''), cut, venue, cached: !!cached });
+        report(env, ctx, request, 'share card', { url: url.href, path: url.pathname.replace(BASE, ''), cut, venue, cached: !!cached, how: howAsked(request) });
         if (cached) return cached;
         const res = await buffered(await coachCard(card[1], cut, venue, origin));
         ctx.waitUntil(caches.default.put(key, res.clone()));
@@ -267,6 +279,11 @@ export default {
       }
       if (!res.ok || !(res.headers.get('content-type') ?? '').includes('text/html')) return res;
       const content = (v: string) => ({ element(e: Element) { e.setAttribute('content', v); } });
+      // the board's "Save image" beside the lead sentence, as a plain link to the board on screen's card
+      const boardButton = (board: Board) => ({ element(e: Element) {
+        e.setAttribute('href', S.boardImage(board));
+        e.setAttribute('download', S.fileName(S.boardImage(board)));
+      } });
       const headers = new Headers(res.headers);
       headers.delete('content-length');
       // The board away from its default: its sentence as the shared title and
@@ -286,6 +303,7 @@ export default {
           .on('meta[property="og:image:alt"]', content(B.boardCardAlt(board)))
           .on('meta[name="twitter:image"]', content(img))
           .on('meta[name="twitter:title"]', content(title))
+          .on('.sub a.save-image', boardButton(board))
           .transform(new Response(res.body, { status: res.status, headers }));
       }
       const cut = C.readCut(url.searchParams.get('cut'));
@@ -315,10 +333,14 @@ export default {
         .on('meta[property="og:image"]', content(img))
         .on('meta[property="og:image:width"]', content('1200'))
         .on('meta[property="og:image:height"]', content('630'))
-        .on('meta[property="og:image:alt"]', content(`${r.name}'s games vs top-${cut} teams ${venue === 'road' ? 'on the road' : VENUE_WORDS[venue] || 'at every venue'}, as cream and dark squares.`))
+        .on('meta[property="og:image:alt"]', content(S.coachCardAlt(r.name, { cut, venue })))
         .on('meta[name="twitter:image"]', content(img))
         .on('meta[name="twitter:title"]', content(title))
         .on('meta[name="twitter:description"]', content(description))
+        // the board under his row is every coach's (App.jsx opens a coach's address that way), and the footer credits
+        // his address. His own "Save image" is in his row, which opens by script
+        .on('.sub a.save-image', boardButton({ ...B.readBoard(url.searchParams), all: true }))
+        .on('.credit-path', { element(e) { e.setInnerContent(S.creditPath(r.name)); } })
         .transform(new Response(res.body, { status: res.status, headers }));
     } catch (e) {
       console.log(JSON.stringify({ event: 'share_rewrite_failed', url: url.pathname + url.search, error: String(e) }));

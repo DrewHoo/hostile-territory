@@ -8,6 +8,9 @@ import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { unstable_dev, type Unstable_DevWorker } from 'wrangler';
 import config from '../../site.config.js';
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
+import App from '../../src/App.jsx';
 
 const BASE = '/hostile-territory';
 const SITE = `https://drewhoover.com${BASE}/`;
@@ -23,7 +26,7 @@ const PAGE = `<!doctype html><html lang="en"><head>
 <meta property="og:image:alt" content="${config.ogImageAlt}" />
 <meta name="twitter:title" content="${config.title}" />
 <meta name="twitter:image" content="${SITE}${config.ogImage}" />
-</head><body><div id="root"></div></body></html>`;
+</head><body><div id="root">${renderToString(createElement(App))}</div></body></html>`;
 
 let pages: Server;
 let origin: string;
@@ -107,4 +110,21 @@ test("a coach's address keeps his card, whatever board it is on", async () => {
   const card = await worker.fetch(`${BASE}/share/coach/lane-kiffin.png?cut=25&venue=all`);
   expect(card.headers.get('content-type')).toBe('image/png');
   expect(sizeOf(await card.arrayBuffer())).toEqual([1200, 630]);
+});
+
+/** the board's "Save image" and the footer's credit, as text a reader with no script gets */
+const button = (html: string) => /<p class="sub"><a class="save-image" href="([^"]*)" download="([^"]*)"/.exec(html)?.slice(1).map((v) => v.replace(/&amp;/g, '&'));
+const credit = (html: string) => /<span class="credit-path">([^<]*)<\/span>/.exec(html)?.[1];
+
+test("a board away from its default has its button on that board's card", async () => {
+  const html = await (await worker.fetch(`${BASE}/?utm_source=x&cut=25&venue=home`)).text();
+  expect(button(html)).toEqual([`${BASE}/share/board.png?venue=home&cut=25`, 'hostile-territory-venue-home-cut-25.png']);
+  expect(credit(html)).toBe('drewhoover.com/hostile-territory');
+});
+
+test("a coach's address credits his path, and its board button is every coach's board, as the page opens it", async () => {
+  const html = await (await worker.fetch(`${BASE}/coach/lane-kiffin/?cut=25&venue=all`)).text();
+  expect(credit(html)).toBe('drewhoover.com/hostile-territory/coach/lane-kiffin');
+  expect(button(html)).toEqual([`${BASE}/share/board.png?venue=all&cut=25&all=1`, 'hostile-territory-venue-all-cut-25-all-1.png']);
+  expect(meta(html, 'og:image:alt')).toBe("Lane Kiffin's games vs top-25 teams at every venue, as cream and dark squares.");
 });

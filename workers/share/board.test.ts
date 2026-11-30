@@ -108,3 +108,20 @@ test('a request for the board card is counted as a share card, with the board as
   await card('?venue=home&cut=25');
   expect(asked.filter((r) => r.url.startsWith('https://api.mixpanel.com/'))).toEqual([]);
 });
+
+test.each([
+  ['image', 'image'],
+  ['empty', 'fetch'],
+  ['document', 'navigation'],
+  [null, 'bare'],
+])('a card asked for with Sec-Fetch-Dest %s is counted with how: %s', async (dest, how) => {
+  const headers: Record<string, string> = { 'user-agent': 'Mozilla/5.0 Chrome/130.0' };
+  if (dest) headers['sec-fetch-dest'] = dest;
+  for (const path of ['/share/board.png?venue=home', '/share/coach/lane-kiffin.png?cut=25']) {
+    asked = [];
+    await worker.fetch(new Request(`${base}${path}`, { headers }), {}, ctx);
+    const sent = asked.filter((r) => r.url.startsWith('https://api.mixpanel.com/'));
+    expect(sent.length).toBe(1);
+    expect(JSON.parse(sent[0].body!)[0].properties.how).toBe(how);
+  }
+});

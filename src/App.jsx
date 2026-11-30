@@ -3,13 +3,15 @@ import DATA from './data/site-data.json'
 import LOGO_IDS from './data/team-ids.json'
 import { readParam, writeParam, writeCoachPath, readCoachPath } from './urlState.js'
 import { slugOf } from './coach.js'
-import { VENUES, MINS, DEFAULT_BOARD, readBoard, gamesAt, tally, recordWords, boardRows, VENUE_WORDS, datelineWords, boardSentence, EVERY_COACH, CURRENT_ONLY, minLabel, NO_ROWS } from './board.js'
+import { VENUES, MINS, DEFAULT_BOARD, readBoard, gamesAt, tally, recordWords, boardRows, VENUE_WORDS, datelineWords, boardSentence, EVERY_COACH, CURRENT_ONLY, minLabel, NO_ROWS, boardCardAlt } from './board.js'
 import { kiffinRecord, kiffinSteps, rec } from './kiffin.js'
 import { useShare } from './useShare.js'
 import { ShareIcon, CoffeeIcon } from './Icons.jsx'
 import { Notes, KOFI_URL } from './Notes.jsx'
 import { setSubject } from './readNext.js'
 import { FindCoach } from './FindCoach.jsx'
+import { SaveImage, preloadPreview } from './SaveImageButton.jsx'
+import { boardImage, boardLink, coachImage, coachLink, coachCardAlt, creditPath } from './saveImage.js'
 
 const KIFFIN_STEPS = kiffinSteps(DATA)
 const KIFFIN_25 = kiffinRecord(DATA, 25)
@@ -133,6 +135,9 @@ export default function App() {
     const coach = readCoachPath() ?? (readParam('coach') && slugOf(readParam('coach')))
     if (coach) { setFromAddress(coach); setActiveOnly(false) }
     import('./data/site-data-1936.json').then((m) => setEarly(m.default))
+    // the preview's code, once the page has painted, so the first tap on "Save image" shows the image at once
+    const idle = window.requestIdleCallback ?? ((f) => setTimeout(f, 1500))
+    idle(preloadPreview)
   }, [])
 
   useEffect(() => {
@@ -194,6 +199,11 @@ export default function App() {
     writeCoachPath(slugOf(name))
     window.dhAnalytics?.track('coach_open', { coach: name, from: 'find' })
   }
+  // the board on screen, which its "Save image" hands over as the board's card
+  const board = { venue, cut, min: minGames, all: !activeOnly }
+  // and the open coach's, his card at the board's cut and venue; none where his card would show other games than his
+  // row (saveImage.js)
+  const openImage = open && coachImage(open, board, venueGames)
   const recordOf = (c) => recordWords(tally(gamesAt(c, venue, venueGames).filter((g) => g[D_RANK] <= cut)))
 
   // The share text is the page's one sentence, or the open coach's record line.
@@ -224,6 +234,12 @@ export default function App() {
           each struck through on its own, the last one live. The factoid is a top-10 number, so the top-25 cut
           shows Kiffin's live top-25 record alone. */}
       <p className="sub">
+        <SaveImage
+          href={boardImage(board)}
+          link={boardLink(board)}
+          alt={boardCardAlt(board)}
+          props={{ from: 'board', cut, venue, min: minGames, all: !activeOnly }}
+        />
         {cut === 10
           ? <>Lane Kiffin is {KIFFIN_STEPS.map((k, i) => (i < KIFFIN_STEPS.length - 1
               ? <Fragment key={i}><s>{rec(k, '–')}</s>{' '}</Fragment>
@@ -293,24 +309,35 @@ export default function App() {
             </button>
             {open === c.n && (
               <div className="detail">
-                {c.games.map((g, i) => (
-                  <div key={i} className="log-row">
-                    <span className="d">
-                      {g[D_URL]
-                        ? <a href={receiptHref(g)} className={isHowell(g) ? 'src' : null} target="_blank" rel="noopener" title={receiptTitle(g)}>{fmtDate(g[D_DATE])}</a>
-                        : fmtDate(g[D_DATE])}
-                    </span>
-                    <span className="m">
-                      <b>{g[D_SCHOOL]}</b> {siteWord(g)} {g[D_POLL]
-                        ? <a href={pollHref(g)} className="poll" target="_blank" rel="noopener" title={`AP poll in effect at kickoff: ${g[D_POLL][1]}`}>#{g[D_RANK]}</a>
-                        : `#${g[D_RANK]}`} <b>{g[D_OPP]}</b>
-                      {g[D_VENUE] === 'n' ? <span className="int"> · neutral site</span> : null}
-                      {g[D_INT] ? <span className="int"> · interim</span> : null}
-                      {g[D_CREDIT] ? <span className="credit"> · {g[D_CREDIT]}</span> : null}
-                    </span>
-                    <span className={`sc ${g[D_RES] === 'W' ? 'w' : ''}`}>{g[D_RES]} {g[D_AP]}–{g[D_HP]}{g[D_OT] ? ` (${g[D_OT] > 1 ? g[D_OT] : ''}OT)` : ''}</span>
-                  </div>
-                ))}
+                {/* at the right, level with his first game */}
+                {openImage && (
+                  <SaveImage
+                    href={openImage}
+                    link={coachLink(c.n, board)}
+                    alt={coachCardAlt(c.n, board)}
+                    props={{ from: 'row', coach: c.n, cut, venue }}
+                  />
+                )}
+                <div className="log">
+                  {c.games.map((g, i) => (
+                    <div key={i} className="log-row">
+                      <span className="d">
+                        {g[D_URL]
+                          ? <a href={receiptHref(g)} className={isHowell(g) ? 'src' : null} target="_blank" rel="noopener" title={receiptTitle(g)}>{fmtDate(g[D_DATE])}</a>
+                          : fmtDate(g[D_DATE])}
+                      </span>
+                      <span className="m">
+                        <b>{g[D_SCHOOL]}</b> {siteWord(g)} {g[D_POLL]
+                          ? <a href={pollHref(g)} className="poll" target="_blank" rel="noopener" title={`AP poll in effect at kickoff: ${g[D_POLL][1]}`}>#{g[D_RANK]}</a>
+                          : `#${g[D_RANK]}`} <b>{g[D_OPP]}</b>
+                        {g[D_VENUE] === 'n' ? <span className="int"> · neutral site</span> : null}
+                        {g[D_INT] ? <span className="int"> · interim</span> : null}
+                        {g[D_CREDIT] ? <span className="credit"> · {g[D_CREDIT]}</span> : null}
+                      </span>
+                      <span className={`sc ${g[D_RES] === 'W' ? 'w' : ''}`}>{g[D_RES]} {g[D_AP]}–{g[D_HP]}{g[D_OT] ? ` (${g[D_OT] > 1 ? g[D_OT] : ''}OT)` : ''}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>
@@ -327,7 +354,7 @@ export default function App() {
         <span className="legend-note">each mark is the host team</span>
       </div>
 
-      <Notes />
+      <Notes creditPath={creditPath(open)} />
       <GamePopover pop={pop} onClose={() => setPop(null)} />
     </main>
   )

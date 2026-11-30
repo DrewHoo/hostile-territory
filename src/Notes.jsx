@@ -1,12 +1,14 @@
 // What to read next, the Ko-fi line, and the Method notes: the page's static copy.
 
 import { ReadNext } from './ReadNext.jsx'
+import { CREDIT } from './saveImage.js'
 
 export const KOFI_URL = 'https://ko-fi.com/drewhooverdotcom'
 
 const track = (name, props) => window.dhAnalytics?.track(name, props)
 
-export function Notes() {
+/** `creditPath`: the page's own path for the footer's credit, the open coach's where there is one (saveImage.js) */
+export function Notes({ creditPath }) {
   return (
     <>
       {/* Each trailing section is one centered 700px column so the heading
@@ -67,6 +69,13 @@ export function Notes() {
 
       <footer>
         <div>Data: Sports-Reference, College Poll Archive, jhowell.net, cfbfastR, CollegeFootballData. Rules and receipts above.</div>
+        {/* to a person reusing a number, never to a model, and no licence (Putting Up Numbers' line, 2026-11-30). The
+            share worker writes a coach's path here at his address; the page follows the open row after that, so the
+            hydrate keeps the worker's words */}
+        <div className="credit">
+          Using a number from this page? Credit it as “Source: {CREDIT},{' '}
+          <span className="credit-path" suppressHydrationWarning>{creditPath}</span>”.
+        </div>
         <div>
           <a href="https://drewhoover.com/">drewhoover.com</a> ·{' '}
           <a href="https://github.com/DrewHoo/hostile-territory">source & receipts</a> ·{' '}

@@ -1,0 +1,127 @@
+[
+ {
+  "width": 390,
+  "from": "board",
+  "clip": "https://drewhoover.com/hostile-territory/",
+  "label": "Copied",
+  "saved": null,
+  "focusAfterEscape": "save-image",
+  "open": false,
+  "events": [
+   [
+    "save image",
+    {
+     "step": "preview",
+     "from": "board",
+     "cut": 10,
+     "venue": "road",
+     "min": 4,
+     "all": false
+    }
+   ],
+   [
+    "save image",
+    {
+     "step": "copy link",
+     "from": "board",
+     "cut": 10,
+     "venue": "road",
+     "min": 4,
+     "all": false
+    }
+   ]
+  ]
+ },
+ {
+  "width": 390,
+  "at": "?venue=home&cut=25",
+  "href": "/hostile-territory/share/board.png?venue=home&cut=25"
+ },
+ {
+  "width": 390,
+  "at": "/coach/nick-saban/",
+  "rowHref": "/hostile-territory/share/coach/nick-saban.png",
+  "boardHref": "/hostile-territory/share/board.png?all=1"
+ },
+ {
+  "width": 390,
+  "swipeClosed": true
+ },
+ {
+  "width": 390,
+  "footer": "Using a number from this page? Credit it as “Source: Hostile Territory, drewhoover.com/hostile-territory/coach/nick-saban”."
+ },
+ {
+  "width": 390,
+  "at": "/coach/paul-amen/?venue=home",
+  "rowButton": false
+ },
+ {
+  "width": 1280,
+  "from": "board",
+  "clip": "https://drewhoover.com/hostile-territory/",
+  "label": "Copied",
+  "saved": "hostile-territory.png",
+  "focusAfterEscape": "save-image",
+  "open": false,
+  "events": [
+   [
+    "save image",
+    {
+     "step": "preview",
+     "from": "board",
+     "cut": 10,
+     "venue": "road",
+     "min": 4,
+     "all": false
+    }
+   ],
+   [
+    "save image",
+    {
+     "step": "copy link",
+     "from": "board",
+     "cut": 10,
+     "venue": "road",
+     "min": 4,
+     "all": false
+    }
+   ],
+   [
+    "save image",
+    {
+     "step": "save",
+     "from": "board",
+     "cut": 10,
+     "venue": "road",
+     "min": 4,
+     "all": false
+    }
+   ]
+  ]
+ },
+ {
+  "width": 1280,
+  "at": "?venue=home&cut=25",
+  "href": "/hostile-territory/share/board.png?venue=home&cut=25"
+ },
+ {
+  "width": 1280,
+  "at": "/coach/nick-saban/",
+  "rowHref": "/hostile-territory/share/coach/nick-saban.png",
+  "boardHref": "/hostile-territory/share/board.png?all=1"
+ },
+ {
+  "width": 1280,
+  "tapOutsideClosed": true
+ },
+ {
+  "width": 1280,
+  "footer": "Using a number from this page? Credit it as “Source: Hostile Territory, drewhoover.com/hostile-territory/coach/nick-saban”."
+ },
+ {
+  "width": 1280,
+  "at": "/coach/paul-amen/?venue=home",
+  "rowButton": false
+ }
+]
