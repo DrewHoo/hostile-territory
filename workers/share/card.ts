@@ -8,6 +8,11 @@
 // by hand because satori's flex-wrap insets the first wrapped line by one
 // gap. Fonts ride in the bundle (OFL; the site's own, copied from College
 // Football Streak King's worker).
+//
+// The board's card (renderBoardCard) is the top of the board at the address's
+// venue, cut, minimum and who: the dateline's words as its heading, then the
+// first rows as the board draws them, a coach, his schools' marks, his games
+// as cream and dark squares, his record.
 
 import { ImageResponse } from 'workers-og';
 import graduate from './fonts/Graduate-Regular.ttf';
@@ -16,6 +21,7 @@ import monoBold from './fonts/IBMPlexMono-SemiBold.ttf';
 import serif from './fonts/SourceSerif4-Regular.ttf';
 
 const BG = '#282127';
+const INK = '#efe6d9';
 const LIFT = '#322a30';
 const MUTED = '#bfb2a6';
 const FAINT = '#857a75';
@@ -95,6 +101,98 @@ export function renderCoachCard(c: CoachCard): Response {
     </div>
     <div style="display:flex; font-family:'Plex'; font-weight:600; font-size:14px; letter-spacing:2px; color:${FAINT};">${esc(c.footer.toUpperCase())}</div>
   </div>`;
+  return png(html);
+}
+
+export interface BoardCardRow {
+  name: string;
+  /** his schools' marks, in the order he coached there: a data URI (logos-dim), or null where the mark couldn't be fetched */
+  schools: (string | null)[];
+  /** his games in the view, oldest first: 'W' | 'L' | 'T' */
+  games: string[];
+  /** "4–1" */
+  record: string;
+  /** ".800" */
+  pct: string;
+}
+
+export interface BoardCard {
+  /** "Road games vs the AP Top 10" */
+  heading: string;
+  /** "current coaches only · 4+ games" */
+  who: string;
+  /** the top of the board, at most BOARD_CARD_ROWS */
+  rows: BoardCardRow[];
+  /** how many more coaches the board has under them */
+  more: number;
+  /** what the board says when the filters leave nobody */
+  empty: string;
+  footer: string;
+}
+
+/** the rows a board card has room for */
+export const BOARD_CARD_ROWS = 8;
+
+// A row's games sit in a 232px cell, 34px tall: the biggest square that fits
+// the longest row on the card, the same size on every row. Paterno's 164
+// games at every venue fit at 5px; a row longer than the smallest size holds
+// would draw no squares.
+const SQUARES_W = 232;
+const SQUARES_H = 34;
+function squareSize(n: number): { size: number; gap: number; perLine: number } | null {
+  for (const [size, gap] of [[14, 3], [10, 2], [7, 2], [5, 1]]) {
+    const perLine = Math.floor((SQUARES_W + gap) / (size + gap));
+    const lines = Math.ceil(Math.max(1, n) / perLine);
+    if (lines * size + (lines - 1) * gap <= SQUARES_H) return { size, gap, perLine };
+  }
+  return null;
+}
+
+export function renderBoardCard(c: BoardCard): Response {
+  const sq = squareSize(Math.max(0, ...c.rows.map((r) => r.games.length)));
+  const square = (res: string) => {
+    const style = res === 'W'
+      ? `background-color:${CREAM};`
+      : res === 'L'
+        ? `background-color:${LIFT}; border:1px solid ${LINE};`
+        : `background-color:${LIFT}; border:1px dashed rgba(243,226,188,0.6);`;
+    return `<div style="display:flex; width:${sq!.size}px; height:${sq!.size}px; border-radius:2px; ${style}"></div>`;
+  };
+  // chunked by hand, as the coach card's chips are
+  const squares = (games: string[]) => {
+    if (!sq) return '';
+    const lines: string[][] = [];
+    for (let i = 0; i < games.length; i += sq.perLine) lines.push(games.slice(i, i + sq.perLine));
+    return lines.map((line) => `<div style="display:flex; flex-direction:row; gap:${sq.gap}px;">${line.map(square).join('')}</div>`).join('');
+  };
+  const row = (r: BoardCardRow) => `
+      <div style="display:flex; flex-direction:row; align-items:center; gap:8px; height:44px; border-bottom:1px solid ${LINE};">
+        <div style="display:flex; flex-direction:row; align-items:center; gap:7px; width:276px; overflow:hidden;">
+          <div style="display:flex; flex-shrink:0; font-family:'Serif'; font-size:23px; color:${INK}; white-space:nowrap;">${esc(r.name)}</div>
+          ${r.schools.map((src) => (src ? `<img src="${src}" style="width:18px; height:18px; flex-shrink:0;">` : '')).join('')}
+        </div>
+        <div style="display:flex; flex-direction:column; justify-content:center; gap:${sq?.gap ?? 0}px; width:${SQUARES_W}px; height:${SQUARES_H}px;">${squares(r.games)}</div>
+        <div style="display:flex; justify-content:flex-end; width:132px; font-family:'Graduate'; font-size:${r.record.length > 7 ? 20 : 26}px; color:${CREAM}; line-height:1; white-space:nowrap;">${esc(r.record)}</div>
+        <div style="display:flex; justify-content:flex-end; width:56px; font-family:'Plex'; font-size:15px; letter-spacing:1px; color:${FAINT};">${esc(r.pct)}</div>
+      </div>`;
+  // every meaningful glyph stays inside the centered 720px column
+  const html = `
+  <div style="display:flex; flex-direction:column; align-items:center; width:1200px; height:630px; background-color:${BG}; padding:42px 0 30px;">
+    <div style="display:flex; font-family:'Plex'; font-weight:600; font-size:17px; letter-spacing:4px; color:${RUST};">HOSTILE TERRITORY</div>
+    <div style="display:flex; font-family:'Graduate'; font-size:34px; color:${CREAM}; line-height:1; margin-top:16px;">${esc(c.heading.toUpperCase())}</div>
+    <div style="display:flex; font-family:'Serif'; font-size:20px; color:${MUTED}; margin-top:8px;">${esc(c.who)}</div>
+    <div style="display:flex; flex-direction:column; flex-grow:1; width:720px; margin-top:14px; border-top:1px solid ${LINE};">
+      ${c.rows.length
+        ? c.rows.map(row).join('')
+        : `<div style="display:flex; justify-content:center; font-family:'Serif'; font-size:23px; color:${MUTED}; margin-top:60px;">${esc(c.empty)}</div>`}
+      ${c.more > 0 ? `<div style="display:flex; justify-content:center; font-family:'Plex'; font-size:13px; letter-spacing:2px; color:${MUTED}; margin-top:10px;">+${c.more} MORE</div>` : ''}
+    </div>
+    <div style="display:flex; font-family:'Plex'; font-weight:600; font-size:14px; letter-spacing:2px; color:${FAINT};">${esc(c.footer.toUpperCase())}</div>
+  </div>`;
+  return png(html);
+}
+
+function png(html: string): Response {
   return new ImageResponse(html, {
     width: 1200,
     height: 630,

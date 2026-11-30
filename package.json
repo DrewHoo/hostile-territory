@@ -10,7 +10,8 @@
     "gen:og": "node scripts/gen-og.mjs",
     "gen:favicon": "node scripts/gen-favicon.mjs",
     "worker:dev": "pnpm exec wrangler dev -c workers/share/wrangler.jsonc --local --port 8789 --var ORIGIN:http://localhost:4173 --var NO_REPORT:1",
-    "worker:deploy": "pnpm exec wrangler deploy -c workers/share/wrangler.jsonc"
+    "worker:deploy": "pnpm exec wrangler deploy -c workers/share/wrangler.jsonc",
+    "test": "vitest run"
   },
   "dependencies": {
     "d3-array": "^3.2.4",
@@ -24,6 +25,7 @@
     "@vitejs/plugin-react": "^6.0.4",
     "sharp": "^0.35.3",
     "vite": "^8.2.0",
+    "vitest": "^5.1.2",
     "workers-og": "^0.0.27",
     "wrangler": "^4.151.3"
   },

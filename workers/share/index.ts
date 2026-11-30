@@ -1,5 +1,6 @@
 // The share worker: sits on drewhoover.com/hostile-territory/* in front of
-// GitHub Pages and serves the board with a coach open at his own address.
+// GitHub Pages, serves the board with a coach open at his own address, and
+// draws the card a link to the board or to a coach unfurls with.
 //
 //   /coach/<slug>/            the board's HTML (Pages has one page), with his
 //                             title, his record as the description, his
@@ -12,6 +13,14 @@
 //                             the data this bundle
 //                             carries (src/data/*.json, worded by src/coach.js),
 //                             cached at the edge
+//   /?venue=&cut=&min=&all=1  the board away from its default: the same HTML
+//                             with that board's sentence as the shared title
+//                             and its card as og:image. The default board's
+//                             head is the prerender's, which names the card too.
+//   /share/board.png?venue=&cut=&min=&all=1
+//                             the board's card (card.ts): the top rows of the
+//                             board at that address, ranked and worded by the
+//                             page's own src/board.js, cached at the edge
 //
 // Anything else, and anything that goes wrong, passes through untouched: this
 // worker must never be the reason the site is down. A link preview of the
@@ -20,6 +29,7 @@
 // Deploy: pnpm run worker:deploy. To see a card locally: pnpm run build,
 // pnpm run preview (4173), then pnpm run worker:dev and open
 //   http://localhost:8789/hostile-territory/share/coach/lane-kiffin.png
+//   http://localhost:8789/hostile-territory/share/board.png?venue=home&cut=25
 
 import DATA from '../../src/data/site-data.json';
 import EARLY from '../../src/data/site-data-1936.json';
@@ -27,7 +37,8 @@ import VENUES from '../../src/data/venues.json';
 import VG from '../../src/data/venue-games.json';
 import IDS from '../../src/data/team-ids.json';
 import * as C from '../../src/coach.js';
-import { renderCoachCard } from './card.ts';
+import * as B from '../../src/board.js';
+import { renderCoachCard, renderBoardCard, BOARD_CARD_ROWS } from './card.ts';
 import { reportAiFetch } from './ai.ts';
 import { subjectOf } from '../../src/readNext.js';
 
@@ -37,7 +48,7 @@ const BASE = '/hostile-territory';
 const SITE = 'hostile-territory';
 
 /** Bump on any change to what the card draws; it keys the edge cache. */
-const CARD_VERSION = '2026-11-07f';
+const CARD_VERSION = '2026-11-29a';
 
 // Analytics: one Mixpanel event per link preview, sent server-side to the
 // index site's project (the public token its embed carries; a project token
@@ -84,11 +95,19 @@ function slugMovedTo(old: string): string | null {
 }
 function records() {
   if (!bySlug) {
-    const field = C.mergeEras(DATA.coaches, EARLY.coaches);
     const venues = (VENUES as { coaches: Record<string, unknown> }).coaches;
-    bySlug = new Map(field.map((c: { n: string }) => [C.slugOf(c.n), C.coachRecord(c, venues[c.n], field)]));
+    bySlug = new Map(field().map((c) => [C.slugOf(c.n), C.coachRecord(c, venues[c.n], field())]));
   }
   return bySlug;
+}
+
+/** a merged site-data coach: his name, his schools in order, whether he coaches today, his road games */
+interface Coach { n: string; s: string[]; a: boolean; g: unknown[][] }
+// every coach since 1936, both payloads merged, once per isolate
+let everyCoach: Coach[] | null = null;
+function field(): Coach[] {
+  if (!everyCoach) everyCoach = C.mergeEras(DATA.coaches, EARLY.coaches) as Coach[];
+  return everyCoach;
 }
 
 // the chips' marks, fetched from the origin once per isolate per (team, look)
@@ -135,6 +154,29 @@ async function coachCard(slug: string, cut: number, venue: string, origin: strin
   });
 }
 
+type Board = ReturnType<typeof B.readBoard>;
+
+/** the top of the board an address names, as its card: the rows the page would show first, in the page's order */
+async function boardCard(board: Board, origin: string): Promise<Response> {
+  const ranked = B.boardRows(field(), (VG as { coaches: Record<string, unknown> }).coaches, board);
+  const top = ranked.slice(0, BOARD_CARD_ROWS);
+  return renderBoardCard({
+    heading: B.datelineWords(board),
+    who: B.whoWords(board),
+    rows: await Promise.all(top.map(async (c) => ({
+      name: c.n,
+      schools: await Promise.all(c.s.map((school) => chipLogo(origin, school, 'L'))),
+      games: c.games.map((g) => g[C.D.RES] as string),
+      record: B.recordWords(c),
+      pct: C.fmtPct(c.pct),
+    }))),
+    more: ranked.length - top.length,
+    empty: B.NO_ROWS,
+    // the date is the dateline's "updated", the day the data was built
+    footer: `drewhoover.com/hostile-territory · updated ${DATA.generated}`,
+  });
+}
+
 /** render, buffered: workers-og streams lazily, and a mid-stream failure would otherwise ship a 200 with an empty body */
 async function buffered(res: Response): Promise<Response> {
   const png = await res.arrayBuffer();
@@ -142,6 +184,7 @@ async function buffered(res: Response): Promise<Response> {
   return new Response(png, { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=3600, s-maxage=43200' } });
 }
 
+const BOARD_CARD = `${BASE}/share/board.png`;
 const CARD = new RegExp(`^${BASE}/share/coach/([a-z0-9-]+)\\.png$`);
 const COACH = new RegExp(`^${BASE}/coach/(?:([a-z0-9-]+)/?)?$`);
 const isBoard = (pathname: string) => pathname === `${BASE}/` || pathname === `${BASE}/index.html`;
@@ -152,7 +195,25 @@ export default {
     const url = new URL(request.url);
     const origin = env.ORIGIN ?? 'https://drewhoover.com';
 
-    // 1. a coach's card, cached at the edge under this deploy's version
+    // 1. the board's card, cached at the edge under this deploy's version and the data's date
+    if (url.pathname === BOARD_CARD) {
+      try {
+        const board = B.readBoard(url.searchParams);
+        const key = new Request(`${url.origin}${url.pathname}?v=${CARD_VERSION}&d=${DATA.generated}&${B.boardQuery(board)}`, { method: 'GET' });
+        const cached = await caches.default.match(key);
+        report(env, ctx, request, 'share card', { url: url.href, path: url.pathname.replace(BASE, ''), ...board, cached: !!cached });
+        if (cached) return cached;
+        const res = await buffered(await boardCard(board, origin));
+        ctx.waitUntil(caches.default.put(key, res.clone()));
+        return res;
+      } catch (e) {
+        console.log(JSON.stringify({ event: 'og_render_failed', path: url.pathname, error: String((e as Error)?.stack ?? e) }));
+        // the committed image, so a share still carries something
+        return Response.redirect(`${origin}${BASE}/og.png`, 302);
+      }
+    }
+
+    // 1b. a coach's card, cached the same way
     const card = CARD.exec(url.pathname);
     if (card) {
       try {
@@ -204,7 +265,29 @@ export default {
       if (PREVIEWS.has(agentOf(request.headers.get('user-agent')))) {
         report(env, ctx, request, 'share unfurl', { url: url.href, $current_url: url.href, path: url.pathname.replace(BASE, '') || '/', coach: r?.name ?? null });
       }
-      if (!r || !res.ok || !(res.headers.get('content-type') ?? '').includes('text/html')) return res;
+      if (!res.ok || !(res.headers.get('content-type') ?? '').includes('text/html')) return res;
+      const content = (v: string) => ({ element(e: Element) { e.setAttribute('content', v); } });
+      const headers = new Headers(res.headers);
+      headers.delete('content-length');
+      // The board away from its default: its sentence as the shared title and
+      // its card as the image. The default board's head is the prerender's.
+      if (!r) {
+        const board = B.readBoard(url.searchParams);
+        const q = B.boardQuery(board);
+        if (!q) return res;
+        const title = B.boardSentence(board);
+        const img = `${origin}${BOARD_CARD}?${q}`;
+        return new HTMLRewriter()
+          .on('meta[property="og:title"]', content(title))
+          .on('meta[property="og:url"]', content(`https://drewhoover.com${BASE}/?${q}`))
+          .on('meta[property="og:image"]', content(img))
+          .on('meta[property="og:image:width"]', content('1200'))
+          .on('meta[property="og:image:height"]', content('630'))
+          .on('meta[property="og:image:alt"]', content(B.boardCardAlt(board)))
+          .on('meta[name="twitter:image"]', content(img))
+          .on('meta[name="twitter:title"]', content(title))
+          .transform(new Response(res.body, { status: res.status, headers }));
+      }
       const cut = C.readCut(url.searchParams.get('cut'));
       const hasVG = !!(VG as { coaches: Record<string, unknown> }).coaches[r.name];
       const venue = C.readVenue(url.searchParams.get('venue'), hasVG);
@@ -219,9 +302,6 @@ export default {
       const page = `https://drewhoover.com${BASE}/coach/${C.slugOf(r.name)}/`;
       const q = [...(cut !== C.CUT ? [`cut=${cut}`] : []), ...(venue !== 'road' ? [`venue=${venue}`] : [])].join('&');
       const img = `${origin}${BASE}/share/coach/${C.slugOf(r.name)}.png${q ? `?${q}` : ''}`;
-      const content = (v: string) => ({ element(e: Element) { e.setAttribute('content', v); } });
-      const headers = new Headers(res.headers);
-      headers.delete('content-length');
       // his subject for the back-bar embed's read-next links, there before the app runs (src/readNext.js)
       const subject = subjectOf(r.name, r.school);
       return new HTMLRewriter()

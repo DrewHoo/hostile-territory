@@ -20,4 +20,4 @@ The pipeline writes `data/games-candidates.json` (every candidate game), `data/r
 
 ## Deploy
 
-`pnpm run build` is `vite build` plus `scripts/prerender.mjs`, which bakes the rendered page, the head, the sitemap and `llms.txt` into `dist/`. `.github/workflows/deploy.yml` builds and publishes to GitHub Pages on every push to `main`, and every Sunday morning in season it runs the refresh first, with `data/raw/` restored from the Actions cache, so the week's games land without a commit. `pnpm run dev` serves it locally.
+`pnpm run build` is `vite build` plus `scripts/prerender.mjs`, which bakes the rendered page, the head, the sitemap and `llms.txt` into `dist/`. `.github/workflows/deploy.yml` builds and publishes to GitHub Pages on every push to `main`, and every Sunday morning in season it runs the refresh first, with `data/raw/` restored from the Actions cache, so the week's games land without a commit. `pnpm run dev` serves it locally. `pnpm test` runs the tests of the board and of the share worker (`workers/share/`), which draws the card a link to the board or to a coach unfurls with.

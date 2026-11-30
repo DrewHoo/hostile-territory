@@ -87,7 +87,7 @@ const head = `
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${esc(config.title)}" />
     <meta name="twitter:description" content="${esc(config.description)}" />
-    <meta name="twitter:image" content="${SITE}og.png" />
+    <meta name="twitter:image" content="${SITE}${config.ogImage ?? 'og.png'}" />
 
     <!-- Cross-site chrome served by the index site: back bar, comments, analytics. -->
     <script src="${ORIGIN}/embed/back-bar.js" data-section="sports" data-read-next="cfb" async></script>
