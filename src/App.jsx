@@ -3,12 +3,15 @@ import DATA from './data/site-data.json'
 import LOGO_IDS from './data/team-ids.json'
 import { readParam, writeParam, writeCoachPath, readCoachPath } from './urlState.js'
 import { slugOf } from './coach.js'
+import { VENUES, MINS, DEFAULT_BOARD, readBoard, gamesAt, tally, recordWords, boardRows, VENUE_WORDS, datelineWords, boardSentence, EVERY_COACH, CURRENT_ONLY, minLabel, NO_ROWS, boardCardAlt } from './board.js'
 import { kiffinRecord, kiffinSteps, rec } from './kiffin.js'
 import { useShare } from './useShare.js'
 import { ShareIcon, CoffeeIcon } from './Icons.jsx'
 import { Notes, KOFI_URL } from './Notes.jsx'
 import { setSubject } from './readNext.js'
 import { FindCoach } from './FindCoach.jsx'
+import { SaveImage, preloadPreview } from './SaveImageButton.jsx'
+import { boardImage, boardLink, coachImage, coachLink, coachCardAlt, creditPath } from './saveImage.js'
 
 const KIFFIN_STEPS = kiffinSteps(DATA)
 const KIFFIN_25 = kiffinRecord(DATA, 25)
@@ -24,23 +27,8 @@ const KIFFIN_25 = kiffinRecord(DATA, 25)
 // receipt, and its venue last: 'h' or 'n'.
 const [D_DATE, D_SCHOOL, D_OPP, D_RANK, D_RES, D_AP, D_HP, D_INT, D_HC, D_OT, D_URL, D_QUOTE, D_CREDIT, D_POLL, D_VENUE] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
 
-// The venue word: the board is road games unless the reader picks another.
-const VENUES = [
-  ['road', 'Road'],
-  ['home', 'Home'],
-  ['neutral', 'Neutral site'],
-  ['all', 'All'],
-]
-const DATELINE = { road: 'Road games', home: 'Home games', neutral: 'Neutral-site games', all: 'Every game' }
-const VENUE_WORDS = { road: 'on the road', home: 'at home', neutral: 'at neutral sites', all: '' }
-/** a coach's games at a venue: his road games are the board's own; the rest load with venue-games.json */
-function gamesAt(c, venue, extra) {
-  if (venue === 'road') return c.g
-  const v = extra?.[c.n]
-  if (venue === 'home') return v?.h ?? []
-  if (venue === 'neutral') return v?.n ?? []
-  return [...c.g, ...(v?.h ?? []), ...(v?.n ?? [])].sort((a, b) => (a[D_DATE] < b[D_DATE] ? -1 : a[D_DATE] > b[D_DATE] ? 1 : 0))
-}
+// The board's state, its rows and its words are src/board.js, which the share
+// worker's card of the board reads too.
 /** "at", "vs" or "vs … (neutral)" between his school and the opponent */
 const siteWord = (g) => (g[D_VENUE] ? 'vs' : 'at')
 
@@ -70,12 +58,6 @@ const logoSrc = (team) => (LOGO_IDS[team] ? `${import.meta.env.BASE_URL}logos/${
 const fmtDate = (iso) => {
   const [y, m, d] = iso.split('-')
   return `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]} ${+d}, ${y}`
-}
-
-function tally(games) {
-  let w = 0, l = 0, t = 0
-  for (const g of games) g[D_RES] === 'W' ? w++ : g[D_RES] === 'L' ? l++ : t++
-  return { w, l, t, gp: games.length, pct: games.length ? (w + t / 2) / games.length : 0 }
 }
 
 const fmtPct = (p) => (p >= 1 ? '1.000' : p.toFixed(3).replace(/^0/, ''))
@@ -119,13 +101,13 @@ function GamePopover({ pop, onClose }) {
 }
 
 export default function App() {
-  const [cut, setCut] = useState(10) // opponent ranked within this
-  const [minGames, setMinGames] = useState(4)
+  const [cut, setCut] = useState(DEFAULT_BOARD.cut) // opponent ranked within this
+  const [minGames, setMinGames] = useState(DEFAULT_BOARD.min)
   const [activeOnly, setActiveOnly] = useState(true)
   const [open, setOpen] = useState(null)
   const [pop, setPop] = useState(null)
   const [early, setEarly] = useState(null)
-  const [venue, setVenue] = useState('road')
+  const [venue, setVenue] = useState(DEFAULT_BOARD.venue)
   const [fromAddress, setFromAddress] = useState(null) // the coach slug the address opened, until his row is found
   const [scrollToOpen, setScrollToOpen] = useState(false)
   const [venueGames, setVenueGames] = useState(null) // venue-games.json, loaded the first time a venue other than the road is picked
@@ -145,16 +127,17 @@ export default function App() {
   })
 
   useEffect(() => {
-    const c = readParam('cut')
-    if (c === '25') setCut(25)
-    const m = readParam('min')
-    if (m && ['1', '4', '10'].includes(m)) setMinGames(+m)
-    if (readParam('all') === '1') setActiveOnly(false)
-    const v = readParam('venue')
-    if (VENUES.some(([k]) => k === v && k !== 'road')) setVenue(v)
+    const board = readBoard(new URLSearchParams(window.location.search))
+    setCut(board.cut)
+    setMinGames(board.min)
+    if (board.all) setActiveOnly(false)
+    setVenue(board.venue)
     const coach = readCoachPath() ?? (readParam('coach') && slugOf(readParam('coach')))
     if (coach) { setFromAddress(coach); setActiveOnly(false) }
     import('./data/site-data-1936.json').then((m) => setEarly(m.default))
+    // the preview's code, once the page has painted, so the first tap on "Save image" shows the image at once
+    const idle = window.requestIdleCallback ?? ((f) => setTimeout(f, 1500))
+    idle(preloadPreview)
   }, [])
 
   useEffect(() => {
@@ -195,17 +178,10 @@ export default function App() {
     writeParam(key, String(value) === String(defaultValue) ? null : String(value))
   }
 
-  const rows = useMemo(() => {
-    return coaches
-      .map((c) => {
-        const games = gamesAt(c, venue, venueGames).filter((g) => g[D_RANK] <= cut)
-        return { ...c, games, ...tally(games) }
-      })
-      // the open coach stays whatever the filters say, so his address never lands on an empty board
-      .filter((c) => c.n === open || c.gp >= Math.max(minGames, 1))
-      .filter((c) => c.n === open || !activeOnly || c.a)
-      .sort((a, b) => b.pct - a.pct || b.w - a.w || a.l - b.l || a.n.localeCompare(b.n))
-  }, [coaches, cut, minGames, activeOnly, venue, venueGames, open])
+  const rows = useMemo(
+    () => boardRows(coaches, venueGames, { venue, cut, min: minGames, all: !activeOnly }, open),
+    [coaches, cut, minGames, activeOnly, venue, venueGames, open],
+  )
 
   // Highlight every OTHER coach's road game at the same host while a game is
   // hovered or selected. The active coach's own row stays unlit.
@@ -223,10 +199,12 @@ export default function App() {
     writeCoachPath(slugOf(name))
     window.dhAnalytics?.track('coach_open', { coach: name, from: 'find' })
   }
-  const recordOf = (c) => {
-    const r = tally(gamesAt(c, venue, venueGames).filter((g) => g[D_RANK] <= cut))
-    return `${r.w}–${r.l}${r.t ? `–${r.t}` : ''}`
-  }
+  // the board on screen, which its "Save image" hands over as the board's card
+  const board = { venue, cut, min: minGames, all: !activeOnly }
+  // and the open coach's, his card at the board's cut and venue; none where his card would show other games than his
+  // row (saveImage.js)
+  const openImage = open && coachImage(open, board, venueGames)
+  const recordOf = (c) => recordWords(tally(gamesAt(c, venue, venueGames).filter((g) => g[D_RANK] <= cut)))
 
   // The share text is the page's one sentence, or the open coach's record line.
   const onShare = () => {
@@ -234,10 +212,8 @@ export default function App() {
     const r = c && tally(gamesAt(c, venue, venueGames).filter((g) => g[D_RANK] <= cut))
     const where = VENUE_WORDS[venue]
     const text = c
-      ? `${c.n} is ${r.w}–${r.l}${r.t ? `–${r.t}` : ''}${where ? ` ${where}` : ''} against top-${cut} teams`
-      : venue === 'road'
-        ? `Every coach's true road record vs the AP top ${cut} since 1936`
-        : `Every coach's record${where ? ` ${where}` : ''} vs the AP top ${cut} since 1936`
+      ? `${c.n} is ${recordWords(r)}${where ? ` ${where}` : ''} against top-${cut} teams`
+      : boardSentence({ venue, cut })
     window.dhAnalytics?.track('share', { from: 'dateline', coach: c ? c.n : undefined, cut, venue })
     share(text, window.location.href)
   }
@@ -245,11 +221,19 @@ export default function App() {
   return (
     <main>
       <div className="dateline">
-        <span>{DATELINE[venue]} vs the AP Top {cut}<span className="dateline-yrs"> · 1936 – present</span><span className="dateline-upd"> · updated {DATA.generated}</span></span>
+        <span>{datelineWords({ venue, cut })}<span className="dateline-yrs"> · 1936 – present</span><span className="dateline-upd"> · updated {DATA.generated}</span></span>
         <span className="dateline-acts">
           <FindCoach coaches={coaches} onPick={findCoach} recordOf={recordOf} />
           <a className="ico" href={KOFI_URL} onClick={() => window.dhAnalytics?.track('kofi', { from: 'icons' })} aria-label="Buy me a coffee"><CoffeeIcon /></a>
           <button className="ico" onClick={onShare} aria-label="Share"><ShareIcon /></button>
+          {/* the board's card, in the row of icons beside the other way of sharing the page: a centered lead wraps
+              unevenly around a button beside it (Drew, 2026-11-30) */}
+          <SaveImage
+            href={boardImage(board)}
+            link={boardLink(board)}
+            alt={boardCardAlt(board)}
+            props={{ from: 'board', cut, venue, min: minGames, all: !activeOnly }}
+          />
           {copied && <span className="toast">copied</span>}
         </span>
       </div>
@@ -266,7 +250,7 @@ export default function App() {
         {' '}Here's how his record matches up against everyone else.
       </p>
 
-      <h2>Every coach since 1936</h2>
+      <h2>{EVERY_COACH}</h2>
       <div className="h2-note">
         {cut === 25 ? 'The AP ranked 20 teams before 1989 (10 in 1961–67), so earlier seasons stop there. ' : ''}
         Tap a game for details or the coach for the full record.
@@ -275,21 +259,21 @@ export default function App() {
       <div className="filters">
         <div className="toggle" role="group" aria-label="Venue">
           {VENUES.map(([k, label]) => (
-            <button key={k} className={venue === k ? 'on' : ''} onClick={() => { setAndWrite(setVenue, 'venue', k, 'road'); window.dhAnalytics?.track('venue', { venue: k }) }}>{label}</button>
+            <button key={k} className={venue === k ? 'on' : ''} onClick={() => { setAndWrite(setVenue, 'venue', k, DEFAULT_BOARD.venue); window.dhAnalytics?.track('venue', { venue: k }) }}>{label}</button>
           ))}
         </div>
         <div className="toggle" role="group" aria-label="Opponent rank cut">
-          <button className={cut === 10 ? 'on' : ''} onClick={() => setAndWrite(setCut, 'cut', 10, 10)}>Top 10</button>
-          <button className={cut === 25 ? 'on' : ''} onClick={() => setAndWrite(setCut, 'cut', 25, 10)}>Top 25</button>
+          <button className={cut === 10 ? 'on' : ''} onClick={() => setAndWrite(setCut, 'cut', 10, DEFAULT_BOARD.cut)}>Top 10</button>
+          <button className={cut === 25 ? 'on' : ''} onClick={() => setAndWrite(setCut, 'cut', 25, DEFAULT_BOARD.cut)}>Top 25</button>
         </div>
         <div className="toggle" role="group" aria-label="Minimum games">
-          {[1, 4, 10].map((m) => (
-            <button key={m} className={minGames === m ? 'on' : ''} onClick={() => setAndWrite(setMinGames, 'min', m, 4)}>{m === 1 ? 'all' : `${m}+ games`}</button>
+          {MINS.map((m) => (
+            <button key={m} className={minGames === m ? 'on' : ''} onClick={() => setAndWrite(setMinGames, 'min', m, DEFAULT_BOARD.min)}>{minLabel(m)}</button>
           ))}
         </div>
         <label className="check">
           <input type="checkbox" checked={activeOnly} onChange={(e) => { setActiveOnly(e.target.checked); writeParam('all', e.target.checked ? null : '1') }} />
-          current coaches only
+          {CURRENT_ONLY}
         </label>
       </div>
 
@@ -321,30 +305,41 @@ export default function App() {
                 ))}
               </span>
               <span className="rec">
-                {c.w}–{c.l}{c.t ? `–${c.t}` : ''}
+                {recordWords(c)}
                 <span className="pct">{fmtPct(c.pct)}</span>
               </span>
             </button>
             {open === c.n && (
               <div className="detail">
-                {c.games.map((g, i) => (
-                  <div key={i} className="log-row">
-                    <span className="d">
-                      {g[D_URL]
-                        ? <a href={receiptHref(g)} className={isHowell(g) ? 'src' : null} target="_blank" rel="noopener" title={receiptTitle(g)}>{fmtDate(g[D_DATE])}</a>
-                        : fmtDate(g[D_DATE])}
-                    </span>
-                    <span className="m">
-                      <b>{g[D_SCHOOL]}</b> {siteWord(g)} {g[D_POLL]
-                        ? <a href={pollHref(g)} className="poll" target="_blank" rel="noopener" title={`AP poll in effect at kickoff: ${g[D_POLL][1]}`}>#{g[D_RANK]}</a>
-                        : `#${g[D_RANK]}`} <b>{g[D_OPP]}</b>
-                      {g[D_VENUE] === 'n' ? <span className="int"> · neutral site</span> : null}
-                      {g[D_INT] ? <span className="int"> · interim</span> : null}
-                      {g[D_CREDIT] ? <span className="credit"> · {g[D_CREDIT]}</span> : null}
-                    </span>
-                    <span className={`sc ${g[D_RES] === 'W' ? 'w' : ''}`}>{g[D_RES]} {g[D_AP]}–{g[D_HP]}{g[D_OT] ? ` (${g[D_OT] > 1 ? g[D_OT] : ''}OT)` : ''}</span>
-                  </div>
-                ))}
+                {/* at the right, level with his first game */}
+                {openImage && (
+                  <SaveImage
+                    href={openImage}
+                    link={coachLink(c.n, board)}
+                    alt={coachCardAlt(c.n, board)}
+                    props={{ from: 'row', coach: c.n, cut, venue }}
+                  />
+                )}
+                <div className="log">
+                  {c.games.map((g, i) => (
+                    <div key={i} className="log-row">
+                      <span className="d">
+                        {g[D_URL]
+                          ? <a href={receiptHref(g)} className={isHowell(g) ? 'src' : null} target="_blank" rel="noopener" title={receiptTitle(g)}>{fmtDate(g[D_DATE])}</a>
+                          : fmtDate(g[D_DATE])}
+                      </span>
+                      <span className="m">
+                        <b>{g[D_SCHOOL]}</b> {siteWord(g)} {g[D_POLL]
+                          ? <a href={pollHref(g)} className="poll" target="_blank" rel="noopener" title={`AP poll in effect at kickoff: ${g[D_POLL][1]}`}>#{g[D_RANK]}</a>
+                          : `#${g[D_RANK]}`} <b>{g[D_OPP]}</b>
+                        {g[D_VENUE] === 'n' ? <span className="int"> · neutral site</span> : null}
+                        {g[D_INT] ? <span className="int"> · interim</span> : null}
+                        {g[D_CREDIT] ? <span className="credit"> · {g[D_CREDIT]}</span> : null}
+                      </span>
+                      <span className={`sc ${g[D_RES] === 'W' ? 'w' : ''}`}>{g[D_RES]} {g[D_AP]}–{g[D_HP]}{g[D_OT] ? ` (${g[D_OT] > 1 ? g[D_OT] : ''}OT)` : ''}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>
@@ -352,7 +347,7 @@ export default function App() {
           </div>
         ))}
         {waiting && <p className="h2-note">Reading every home and neutral-site game…</p>}
-        {!waiting && !rows.length && <p className="h2-note">No coaches match — loosen the filters.</p>}
+        {!waiting && !rows.length && <p className="h2-note">{NO_ROWS}</p>}
       </div>
       <div className="legend">
         <span><span className="chip w">W</span> Win</span>
@@ -361,7 +356,7 @@ export default function App() {
         <span className="legend-note">each mark is the host team</span>
       </div>
 
-      <Notes />
+      <Notes creditPath={creditPath(open)} />
       <GamePopover pop={pop} onClose={() => setPop(null)} />
     </main>
   )

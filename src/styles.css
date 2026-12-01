@@ -232,3 +232,111 @@ footer a:hover { color: var(--cream); }
 .log-row .credit { color: var(--rust); font-size: 12px; font-style: italic; }
 
 .row-btn { scroll-margin-top: 72px; } /* the back bar is fixed over the top of the page */
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* "Save image": a quiet button in the toggles' face, on the lifted surface, as an open coach's row has it. Its target
+   is 44px tall whatever its box is. The same button as Putting Up Numbers', in this site's look (Drew's picks there,
+   2026-11-29 and 30). */
+.save-image {
+  position: relative; display: inline-flex; align-items: center; gap: 7px;
+  min-height: 30px; padding: 0 11px; margin: 0;
+  background: var(--bg-lift); border: 1px solid var(--line); border-radius: 3px;
+  font: 500 12px/1 'IBM Plex Mono', monospace; letter-spacing: 0.06em; font-style: normal; text-transform: none;
+  color: var(--ink-muted); text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: color 100ms ease-out, transform 100ms ease-out;
+}
+/* the board's sits in the dateline's row of icons, in that row's style: no box, the icons' faint ink, cream on hover.
+   A centered lead wraps unevenly around a button beside it, so on a site whose lead is centered the button is in the
+   icon row (Drew, 2026-11-30, for Hostile Territory, Collegiate Championships and All-Time Records) */
+.dateline-acts .save-image {
+  min-height: 0; padding: 6px; background: transparent; border: none; border-radius: 4px;
+  font-size: 11px; color: var(--ink-faint);
+}
+.save-image::after, .preview-button::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+.save-image:hover, .save-image:focus-visible { color: var(--cream); }
+.save-image:focus-visible, .preview-button:focus-visible, .preview-x:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+.save-image:active, .preview-button:active { transform: scale(0.97); }
+.save-image.loading { color: var(--cream); }
+
+/* in an open row it's at the right, level with his first game: the games take the rest of the width */
+.detail:has(> .save-image) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-items: start; }
+.detail > .save-image { grid-column: 2; grid-row: 1; margin: calc(7px + (14px * 1.55 - 30px) / 2) 0 0; }
+.detail > .log { grid-column: 1; grid-row: 1; }
+
+/* the preview over the page: a sheet at the bottom of a phone, a box in the middle of a desktop, the page behind washed
+   with its own color at 70% */
+/* over the back bar, which the index site's embed draws at 2147483000 */
+.preview-dim { position: fixed; inset: 0; z-index: 2147483001; background: color-mix(in srgb, var(--bg) 70%, transparent); }
+.preview {
+  position: fixed; z-index: 2147483002; left: 0; right: 0; bottom: 0;
+  background: var(--bg-lift); border-top: 1px solid var(--line); border-radius: 3px 3px 0 0;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.35);
+  padding: 40px 16px calc(20px + env(safe-area-inset-bottom)); display: grid; gap: 14px; justify-items: center;
+  touch-action: none; transform: translateY(var(--dragged, 0px)); transition: transform 150ms ease-out;
+}
+/* its own color under the screen's edge, so going a little past its place never shows the page there */
+.preview::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 24px; background: var(--bg-lift); }
+.preview-image { display: block; width: 100%; max-width: 560px; height: auto; aspect-ratio: 1200 / 630; border-radius: 3px; user-select: none; -webkit-user-drag: none; }
+.preview-actions { display: flex; gap: 8px; width: 100%; max-width: 560px; }
+.preview-button {
+  all: unset; position: relative; box-sizing: border-box; flex: 1; display: inline-flex; align-items: center; justify-content: center;
+  min-height: 38px; padding: 0 14px; border-radius: 3px; cursor: pointer; white-space: nowrap;
+  font: 600 12px/1 'IBM Plex Mono', monospace; letter-spacing: 0.06em;
+  transition: transform 100ms ease-out;
+}
+.preview-button.first { background: var(--cream); color: #241d12; }
+.preview-button.second { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.preview-button.second:hover { color: var(--cream); }
+.preview-credit { margin: 0; font-size: 13px; color: var(--ink-faint); text-align: center; }
+/* the path never breaks at its hyphen; where the line can't hold both phrases it breaks at the rule */
+.preview-credit .path { white-space: nowrap; }
+/* the rule between "Source: Hostile Territory" and the path: 8px each side, less the space the words before it end on */
+.preview-credit .rule { display: inline-block; width: 1px; height: 0.95em; vertical-align: -0.12em; margin: 0 8px 0 calc(8px - 0.25em); background: var(--ink-faint); opacity: 0.6; }
+.preview-x {
+  all: unset; position: absolute; top: 0; right: 4px; width: 44px; height: 44px; display: grid; place-items: center;
+  cursor: pointer; color: var(--ink-faint); font: 22px/1 'Source Serif 4', Georgia, serif;
+}
+.preview-x:hover { color: var(--cream); }
+/* it comes up from under the screen's edge, a little past its place and back, and leaves faster than it came, dropping
+   from wherever a finger left it. The site had no menu or sheet that moved, so these are Putting Up Numbers' times */
+.preview-dim[data-state='open'] { animation: dim-in 220ms ease-out; }
+.preview-dim[data-state='closed'] { animation: dim-out 120ms ease-out; }
+.preview[data-state='open'] { animation: sheet-in 220ms ease-out; }
+.preview[data-state='closed'] { animation: sheet-out 120ms ease-out; }
+@keyframes dim-in { from { opacity: 0; } }
+@keyframes dim-out { to { opacity: 0; } }
+@keyframes sheet-in { from { transform: translateY(100%); } 70% { transform: translateY(-8px); } }
+@keyframes sheet-out { from { transform: translateY(var(--dragged, 0px)); } to { opacity: 0; transform: translateY(calc(var(--dragged, 0px) + 24px)); } }
+@keyframes box-in { from { opacity: 0; transform: scale(0.86); } }
+@keyframes box-out { to { opacity: 0; transform: scale(0.96); } }
+/* under a finger it follows the finger with no easing */
+.preview.dragging { animation: none; transition: none; }
+
+@media (min-width: 641px) {
+  /* a desktop's grows out of the button that opened it (ImagePreview.jsx sets where from), as the find box's surface */
+  .preview {
+    inset: 0; margin: auto; width: min(620px, calc(100vw - 48px)); height: fit-content;
+    border: 1px solid var(--line); border-radius: 3px;
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.35);
+    padding: 44px 28px 22px; touch-action: auto; transform: none; transition: none;
+  }
+  .preview::after { display: none; }
+  .preview[data-state='open'] { animation: box-in 220ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .preview[data-state='closed'] { animation: box-out 120ms ease-out; }
+}
+@media (max-width: 640px) {
+  /* a phone's open row: the button on the line above his games, at the right, since a game's three columns leave
+     no room beside it */
+  .detail:has(> .save-image) { display: block; }
+  .detail > .save-image { display: flex; width: fit-content; margin: 6px 0 4px auto; }
+  .preview-credit { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .save-image:active, .preview-button:active { transform: none; }
+  /* the preview is there, then gone */
+  .preview-dim, .preview { animation: none !important; transition: none !important; }
+}
+
+/* the footer's line on crediting a number: a coach's path in it can break on a phone */
+footer .credit { overflow-wrap: anywhere; }
