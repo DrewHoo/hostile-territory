@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-29",
+ "generated": "2026-12-07",
  "rules_version": 2,
  "definition": "True road games (away team, neutral_site false) since the 1936 season where the home team was ranked in the AP poll in effect at kickoff (1-25 from 1989, 1-20 before, 1-10 in 1961-67).",
  "sources": {
@@ -7,7 +7,7 @@
   "jhowell.net (1936-2000)": "https://www.jhowell.net/cf/scores/byname.htm",
   "AP polls (1936-2026)": "https://www.collegepollarchive.com/football/ap/seasons.cfm?seasonid=<year>"
  },
- "count": 9917,
+ "count": 9919,
  "games": [
   {
    "date": "1936-10-24",
@@ -240984,6 +240984,44 @@
    "venue": null,
    "game_id": null,
    "ot": 1
+  },
+  {
+   "date": "2026-12-04",
+   "season": 2026,
+   "week": null,
+   "away_team": "Jacksonville State",
+   "home_team": "Liberty",
+   "home_rank_ap": 22,
+   "away_rank_ap": null,
+   "away_points": 20,
+   "home_points": 17,
+   "result": "W",
+   "source": "Streak King",
+   "poll_date": "2026-11-29",
+   "poll_label": "November 29",
+   "season_type": "regular",
+   "venue": null,
+   "game_id": null,
+   "ot": 0
+  },
+  {
+   "date": "2026-12-04",
+   "season": 2026,
+   "week": null,
+   "away_team": "San Diego State",
+   "home_team": "Boise State",
+   "home_rank_ap": 23,
+   "away_rank_ap": null,
+   "away_points": 17,
+   "home_points": 28,
+   "result": "L",
+   "source": "Streak King",
+   "poll_date": "2026-11-29",
+   "poll_label": "November 29",
+   "season_type": "regular",
+   "venue": null,
+   "game_id": null,
+   "ot": 0
   }
  ],
  "pre_poll": [
