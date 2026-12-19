@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07",
+ "generated": "2026-12-19",
  "rules_version": 2,
  "current_season": 2026,
  "tenure_files": [
@@ -14,7 +14,7 @@
   "tenures-sec.json"
  ],
  "coach_count": 815,
- "matched_games": 8548,
+ "matched_games": 8549,
  "unmatched_scoped_note": "unmatched games are road teams with no tenure coverage; scoped-coach G5 stints among them are found by the career-sweep phase",
  "records": [
   {
@@ -206264,6 +206264,167 @@
    "active": true
   },
   {
+   "coach": "Curt Cignetti",
+   "schools": [
+    "Indiana"
+   ],
+   "games": [
+    {
+     "date": "2024-11-23",
+     "season": 2024,
+     "week": 13,
+     "away_team": "Indiana",
+     "home_team": "Ohio State",
+     "home_rank_ap": 2,
+     "away_rank_ap": 5,
+     "away_points": 15,
+     "home_points": 38,
+     "result": "L",
+     "source": "cfbfastR",
+     "poll_date": "2024-11-17",
+     "poll_label": "November 17",
+     "season_type": "regular",
+     "venue": "Ohio Stadium",
+     "game_id": "401628555",
+     "school": "Indiana",
+     "interim": false,
+     "tenure_grade": "secondary",
+     "home_coach": "Ryan Day",
+     "ot": 0,
+     "credit": null,
+     "tenure_file": "tenures-big-ten.json",
+     "receipt": {
+      "url": "https://web.archive.org/web/2025/https://www.sports-reference.com/cfb/schools/ohio-state/2024-schedule.html",
+      "quote": "11 | Nov 23, 2024 | 12:00 PM | Sat | (2) Ohio State |  | (5) Indiana | Big Ten | W | 38 | 15 | 10 | 1 | W 5 | ",
+      "status": "confirmed"
+     }
+    },
+    {
+     "date": "2024-12-20",
+     "season": 2024,
+     "week": 1,
+     "away_team": "Indiana",
+     "home_team": "Notre Dame",
+     "home_rank_ap": 3,
+     "away_rank_ap": 9,
+     "away_points": 17,
+     "home_points": 27,
+     "result": "L",
+     "source": "cfbfastR",
+     "poll_date": "2024-12-08",
+     "poll_label": "December 8",
+     "season_type": "postseason",
+     "venue": "Notre Dame Stadium",
+     "game_id": "401677179",
+     "school": "Indiana",
+     "interim": false,
+     "tenure_grade": "secondary",
+     "home_coach": "Marcus Freeman",
+     "ot": 0,
+     "credit": null,
+     "tenure_file": "tenures-big-ten.json",
+     "receipt": {
+      "url": "https://web.archive.org/web/2025/https://www.sports-reference.com/cfb/schools/notre-dame/2024-schedule.html",
+      "quote": "13 | Dec 20, 2024 | 8:00 PM | Fri | (3) Notre Dame |  | (9) Indiana | Big Ten | W | 27 | 17 | 12 | 1 | W 11 | College Football Playoff - First Round",
+      "status": "confirmed"
+     }
+    },
+    {
+     "date": "2025-10-11",
+     "season": 2025,
+     "week": 7,
+     "away_team": "Indiana",
+     "home_team": "Oregon",
+     "home_rank_ap": 3,
+     "away_rank_ap": 7,
+     "away_points": 30,
+     "home_points": 20,
+     "result": "W",
+     "source": "cfbfastR",
+     "poll_date": "2025-10-05",
+     "poll_label": "October 5",
+     "season_type": "regular",
+     "venue": "Autzen Stadium",
+     "game_id": "401752870",
+     "school": "Indiana",
+     "interim": false,
+     "tenure_grade": "secondary",
+     "home_coach": "Dan Lanning",
+     "ot": 0,
+     "credit": null,
+     "tenure_file": "tenures-big-ten.json",
+     "receipt": {
+      "url": "https://web.archive.org/web/2026/https://www.sports-reference.com/cfb/schools/oregon/2025-schedule.html",
+      "quote": "6 | Oct 11, 2025 | 3:30 PM | Sat | (3) Oregon |  | (7) Indiana | Big Ten | L | 20 | 30 | 5 | 1 | L 1 | ",
+      "status": "confirmed"
+     }
+    },
+    {
+     "date": "2026-01-19",
+     "season": 2025,
+     "week": null,
+     "season_type": "postseason",
+     "away_team": "Indiana",
+     "home_team": "Miami (FL)",
+     "home_rank_ap": 10,
+     "away_rank_ap": 1,
+     "away_points": 27,
+     "home_points": 21,
+     "result": "W",
+     "game_id": "401769076",
+     "venue": "Hard Rock Stadium",
+     "poll_date": "2025-12-07",
+     "poll_label": "December 7",
+     "source": "cfbfastR",
+     "credit": "petitioned by u/garygoblins on r/CFB",
+     "school": "Indiana",
+     "interim": false,
+     "tenure_grade": "secondary",
+     "home_coach": "Mario Cristobal",
+     "ot": 0,
+     "tenure_file": "tenures-big-ten.json",
+     "receipt": null
+    },
+    {
+     "date": "2026-12-18",
+     "season": 2026,
+     "week": null,
+     "away_team": "Indiana",
+     "home_team": "BYU",
+     "home_rank_ap": 10,
+     "away_rank_ap": 8,
+     "away_points": 21,
+     "home_points": 31,
+     "result": "L",
+     "source": "Streak King",
+     "poll_date": "2026-12-06",
+     "poll_label": "December 6",
+     "season_type": "postseason",
+     "venue": null,
+     "game_id": null,
+     "ot": 0,
+     "school": "Indiana",
+     "interim": false,
+     "tenure_grade": "secondary",
+     "home_coach": "Kalani Sitake",
+     "credit": null,
+     "tenure_file": "tenures-big-ten.json",
+     "receipt": null
+    }
+   ],
+   "top10": {
+    "w": 2,
+    "l": 3,
+    "t": 0
+   },
+   "top25": {
+    "w": 2,
+    "l": 3,
+    "t": 0
+   },
+   "active": true
+  },
+  {
    "coach": "Elmer Layden",
    "schools": [
     "Notre Dame"
@@ -237437,141 +237598,6 @@
    "top25": {
     "w": 0,
     "l": 8,
-    "t": 0
-   },
-   "active": true
-  },
-  {
-   "coach": "Curt Cignetti",
-   "schools": [
-    "Indiana"
-   ],
-   "games": [
-    {
-     "date": "2024-11-23",
-     "season": 2024,
-     "week": 13,
-     "away_team": "Indiana",
-     "home_team": "Ohio State",
-     "home_rank_ap": 2,
-     "away_rank_ap": 5,
-     "away_points": 15,
-     "home_points": 38,
-     "result": "L",
-     "source": "cfbfastR",
-     "poll_date": "2024-11-17",
-     "poll_label": "November 17",
-     "season_type": "regular",
-     "venue": "Ohio Stadium",
-     "game_id": "401628555",
-     "school": "Indiana",
-     "interim": false,
-     "tenure_grade": "secondary",
-     "home_coach": "Ryan Day",
-     "ot": 0,
-     "credit": null,
-     "tenure_file": "tenures-big-ten.json",
-     "receipt": {
-      "url": "https://web.archive.org/web/2025/https://www.sports-reference.com/cfb/schools/ohio-state/2024-schedule.html",
-      "quote": "11 | Nov 23, 2024 | 12:00 PM | Sat | (2) Ohio State |  | (5) Indiana | Big Ten | W | 38 | 15 | 10 | 1 | W 5 | ",
-      "status": "confirmed"
-     }
-    },
-    {
-     "date": "2024-12-20",
-     "season": 2024,
-     "week": 1,
-     "away_team": "Indiana",
-     "home_team": "Notre Dame",
-     "home_rank_ap": 3,
-     "away_rank_ap": 9,
-     "away_points": 17,
-     "home_points": 27,
-     "result": "L",
-     "source": "cfbfastR",
-     "poll_date": "2024-12-08",
-     "poll_label": "December 8",
-     "season_type": "postseason",
-     "venue": "Notre Dame Stadium",
-     "game_id": "401677179",
-     "school": "Indiana",
-     "interim": false,
-     "tenure_grade": "secondary",
-     "home_coach": "Marcus Freeman",
-     "ot": 0,
-     "credit": null,
-     "tenure_file": "tenures-big-ten.json",
-     "receipt": {
-      "url": "https://web.archive.org/web/2025/https://www.sports-reference.com/cfb/schools/notre-dame/2024-schedule.html",
-      "quote": "13 | Dec 20, 2024 | 8:00 PM | Fri | (3) Notre Dame |  | (9) Indiana | Big Ten | W | 27 | 17 | 12 | 1 | W 11 | College Football Playoff - First Round",
-      "status": "confirmed"
-     }
-    },
-    {
-     "date": "2025-10-11",
-     "season": 2025,
-     "week": 7,
-     "away_team": "Indiana",
-     "home_team": "Oregon",
-     "home_rank_ap": 3,
-     "away_rank_ap": 7,
-     "away_points": 30,
-     "home_points": 20,
-     "result": "W",
-     "source": "cfbfastR",
-     "poll_date": "2025-10-05",
-     "poll_label": "October 5",
-     "season_type": "regular",
-     "venue": "Autzen Stadium",
-     "game_id": "401752870",
-     "school": "Indiana",
-     "interim": false,
-     "tenure_grade": "secondary",
-     "home_coach": "Dan Lanning",
-     "ot": 0,
-     "credit": null,
-     "tenure_file": "tenures-big-ten.json",
-     "receipt": {
-      "url": "https://web.archive.org/web/2026/https://www.sports-reference.com/cfb/schools/oregon/2025-schedule.html",
-      "quote": "6 | Oct 11, 2025 | 3:30 PM | Sat | (3) Oregon |  | (7) Indiana | Big Ten | L | 20 | 30 | 5 | 1 | L 1 | ",
-      "status": "confirmed"
-     }
-    },
-    {
-     "date": "2026-01-19",
-     "season": 2025,
-     "week": null,
-     "season_type": "postseason",
-     "away_team": "Indiana",
-     "home_team": "Miami (FL)",
-     "home_rank_ap": 10,
-     "away_rank_ap": 1,
-     "away_points": 27,
-     "home_points": 21,
-     "result": "W",
-     "game_id": "401769076",
-     "venue": "Hard Rock Stadium",
-     "poll_date": "2025-12-07",
-     "poll_label": "December 7",
-     "source": "cfbfastR",
-     "credit": "petitioned by u/garygoblins on r/CFB",
-     "school": "Indiana",
-     "interim": false,
-     "tenure_grade": "secondary",
-     "home_coach": "Mario Cristobal",
-     "ot": 0,
-     "tenure_file": "tenures-big-ten.json",
-     "receipt": null
-    }
-   ],
-   "top10": {
-    "w": 2,
-    "l": 2,
-    "t": 0
-   },
-   "top25": {
-    "w": 2,
-    "l": 2,
     "t": 0
    },
    "active": true
