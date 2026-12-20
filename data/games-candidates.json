@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-19",
+ "generated": "2026-12-20",
  "rules_version": 2,
  "definition": "True road games (away team, neutral_site false) since the 1936 season where the home team was ranked in the AP poll in effect at kickoff (1-25 from 1989, 1-20 before, 1-10 in 1961-67).",
  "sources": {
@@ -7,7 +7,7 @@
   "jhowell.net (1936-2000)": "https://www.jhowell.net/cf/scores/byname.htm",
   "AP polls (1936-2026)": "https://www.collegepollarchive.com/football/ap/seasons.cfm?seasonid=<year>"
  },
- "count": 9920,
+ "count": 9923,
  "games": [
   {
    "date": "1936-10-24",
@@ -241041,6 +241041,63 @@
    "venue": null,
    "game_id": null,
    "ot": 0
+  },
+  {
+   "date": "2026-12-19",
+   "season": 2026,
+   "week": null,
+   "away_team": "Boise State",
+   "home_team": "Texas",
+   "home_rank_ap": 5,
+   "away_rank_ap": 21,
+   "away_points": 18,
+   "home_points": 44,
+   "result": "L",
+   "source": "Streak King",
+   "poll_date": "2026-12-06",
+   "poll_label": "December 6",
+   "season_type": "postseason",
+   "venue": null,
+   "game_id": null,
+   "ot": 0
+  },
+  {
+   "date": "2026-12-19",
+   "season": 2026,
+   "week": null,
+   "away_team": "Iowa",
+   "home_team": "Tennessee",
+   "home_rank_ap": 7,
+   "away_rank_ap": 11,
+   "away_points": 25,
+   "home_points": 24,
+   "result": "W",
+   "source": "Streak King",
+   "poll_date": "2026-12-06",
+   "poll_label": "December 6",
+   "season_type": "postseason",
+   "venue": null,
+   "game_id": null,
+   "ot": 0
+  },
+  {
+   "date": "2026-12-19",
+   "season": 2026,
+   "week": null,
+   "away_team": "Texas Tech",
+   "home_team": "Miami (FL)",
+   "home_rank_ap": 6,
+   "away_rank_ap": 9,
+   "away_points": 33,
+   "home_points": 35,
+   "result": "L",
+   "source": "Streak King",
+   "poll_date": "2026-12-06",
+   "poll_label": "December 6",
+   "season_type": "postseason",
+   "venue": null,
+   "game_id": null,
+   "ot": 1
   }
  ],
  "pre_poll": [
