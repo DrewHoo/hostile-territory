@@ -15,8 +15,10 @@ import config from '../site.config.js'
 import pkg from '../package.json' with { type: 'json' }
 import DATA from '../src/data/site-data.json' with { type: 'json' }
 import EARLY from '../src/data/site-data-1936.json' with { type: 'json' }
+import VENUES from '../src/data/venue-games.json' with { type: 'json' }
 import { llmsText } from './lib/llms.mjs'
-import { mergeEras, slugOf } from '../src/coach.js'
+import { writeSitemap, coachPages } from './lib/sitemap.mjs'
+import { mergeEras } from '../src/coach.js'
 import { readNextLinks, bakeReadNext, READ_NEXT_ORIGIN } from './lib/readNext.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -113,18 +115,8 @@ const readNextData = readNext.length ? `<script type="application/json" id="read
 html = html.replace('<div id="root"></div>', `<div id="root">${appHtml}</div>${readNextData}`)
 fs.writeFileSync(OUT, html)
 
-// The sitemap: the board, and the board with each coach open at his own
-// address (/coach/<slug>/, which the share worker serves with his title and
-// card), with lastmod.
-const lastmod = new Date().toISOString().slice(0, 10)
-fs.writeFileSync(
-  path.join(ROOT, 'dist/sitemap.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${[SITE, ...mergeEras(DATA.coaches, EARLY.coaches).map((c) => `${SITE}coach/${slugOf(c.n)}/`)].map((u) => `  <url>\n    <loc>${esc(u)}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`).join('\n')}
-</urlset>
-`,
-)
+const coaches = mergeEras(DATA.coaches, EARLY.coaches)
+await writeSitemap(SITE, path.join(ROOT, 'dist'), coachPages(SITE, coaches, VENUES.coaches, config))
 
 // llms.txt (llmstxt.org): the site in plain markdown for a language model.
 fs.writeFileSync(path.join(ROOT, 'dist/llms.txt'), llmsText({ site: SITE, title: config.title, description: config.description, generated: DATA.generated, coaches: new Set([...DATA.coaches, ...EARLY.coaches].map((c) => c.n)).size }))

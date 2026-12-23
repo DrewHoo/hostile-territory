@@ -123,16 +123,15 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
 
-  # Ask Bing and the other IndexNow engines to recrawl every page in the
-  # sitemap once the deploy is live (scripts/indexnow.mjs). A failed ping
-  # never fails the deploy (the script exits 0).
+  # Coach addresses get their records from the worker. Wait until it has
+  # this build's data before announcing the changes.
   indexnow:
     runs-on: ubuntu-latest
-    needs: deploy
+    needs: [build, worker]
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ needs.build.outputs.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 24
